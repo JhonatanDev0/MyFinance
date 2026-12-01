@@ -58,7 +58,9 @@ export function ConfirmDialog({
 
   useEffect(() => {
     if (!open) return
-    cancelButtonRef.current?.focus()
+    // Foca o botão de cancelar sem exibir o anel de foco: o popup pode abrir
+    // sem interação (ex.: aviso de atualização) e o anel ficaria cortado.
+    cancelButtonRef.current?.focus({ focusVisible: false })
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') onCancel()
