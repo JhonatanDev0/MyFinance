@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 const CLOSE_DURATION = 150
 
@@ -7,6 +7,7 @@ interface ConfirmDialogProps {
   title: string
   message: string
   confirmLabel: string
+  cancelLabel?: string
   destructive?: boolean
   onConfirm: () => void
   onCancel: () => void
@@ -17,10 +18,13 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  cancelLabel = 'Cancelar',
   destructive,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const titleId = useId()
+  const messageId = useId()
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
   const [prevOpen, setPrevOpen] = useState(open)
   const [closing, setClosing] = useState(false)
@@ -74,14 +78,14 @@ export function ConfirmDialog({
         className={`modal-card ${closing ? 'closing' : ''}`}
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
-        aria-describedby="modal-message"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
         onClick={(event) => event.stopPropagation()}
       >
-        <p className="modal-title" id="modal-title">
+        <p className="modal-title" id={titleId}>
           {content.title}
         </p>
-        <p className="modal-message" id="modal-message">
+        <p className="modal-message" id={messageId}>
           {content.message}
         </p>
         <div className="modal-actions">
@@ -91,7 +95,7 @@ export function ConfirmDialog({
             ref={cancelButtonRef}
             onClick={onCancel}
           >
-            Cancelar
+            {cancelLabel}
           </button>
           <button
             type="button"

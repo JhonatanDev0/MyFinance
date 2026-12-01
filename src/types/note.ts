@@ -1,11 +1,10 @@
-export type NoteType = 'receita' | 'despesa'
-
 export interface Note {
   id: string
   value: number
-  type: NoteType
   description: string
   category: string
+  /** Mês de referência da conta, no formato `YYYY-MM`. */
+  referenceMonth: string
   createdAt: number
   paid: boolean
 }

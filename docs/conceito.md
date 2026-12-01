@@ -1,21 +1,22 @@
 # Conceito
 
-MyFinance é um PWA de controle financeiro inspirado num bloco de notas: cada lançamento é uma "nota", e o app soma tudo automaticamente para mostrar um total.
+MyFinance é um PWA de controle financeiro inspirado num bloco de notas: cada lançamento é uma "nota" (uma conta a pagar), e o app soma tudo automaticamente para mostrar quanto ainda falta pagar.
 
 ## Nota
 
 Cada nota tem:
 
 - **Valor**: número sempre positivo.
-- **Tipo**: `receita` ou `despesa` — define se o valor soma ou subtrai do total.
 - **Descrição**: texto livre.
 - **Categoria**: texto livre, criado pelo usuário (sem lista fixa).
+- **Mês de referência**: mês ao qual a conta pertence (padrão: mês atual), escolhido no formulário.
+- **Paga**: marcada pelo checkbox na lista.
 - **Data/hora**: timestamp de criação, usado para ordenação cronológica.
 
 ## Regras
 
-- **Total geral**: soma de receitas menos soma de despesas, sempre recalculado, desde a primeira nota até a mais recente — não existe "fechamento de mês".
-- **Ordenação**: cronológica. Na lista, as notas são apresentadas agrupadas visualmente por mês (com um subtotal do período em cada grupo), mas isso é só apresentação — o Total continua sendo o acumulado geral.
+- **Total a pagar**: soma das contas ainda não pagas. Marcar uma conta como paga abate o valor dela do total (e do subtotal do mês); desmarcar devolve.
+- **Ordenação**: por mês de referência (mais recente primeiro) e, dentro do mês, por data de criação. Cada grupo mostra quanto falta pagar naquele mês.
 - **Edição e exclusão**: qualquer nota pode ser editada ou excluída (com confirmação antes de excluir); o total se ajusta automaticamente.
 - **Categoria**: apenas metadado de organização, não afeta o cálculo do total. Categorias já usadas são sugeridas por autocompletar ao criar uma nova nota.
 - **Backup**: como os dados vivem só no navegador (`localStorage`), o usuário pode exportar um arquivo `.json` com todas as notas e reimportá-lo depois (substituindo as notas atuais).
@@ -23,8 +24,8 @@ Cada nota tem:
 ## Fluxo de uso
 
 1. Usuário abre o app e vê o total em destaque.
-2. Adiciona uma nota (tipo, valor, descrição, categoria).
-3. A nota entra na lista e o total é recalculado na hora.
+2. Adiciona uma conta (mês de referência, valor, descrição, categoria).
+3. Marca a conta como paga quando quitar — o valor sai do total a pagar.
 4. Pode editar ou excluir qualquer nota existente.
 
 ## Fora do escopo (por enquanto)

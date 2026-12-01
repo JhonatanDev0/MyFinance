@@ -4,6 +4,7 @@ import { ConfirmDialog } from './components/ConfirmDialog'
 import { NoteForm } from './components/NoteForm'
 import { NoteList } from './components/NoteList'
 import { TotalCard } from './components/TotalCard'
+import { UpdatePrompt } from './components/UpdatePrompt'
 import { useNotes } from './hooks/useNotes'
 import type { Note, NoteInput } from './types/note'
 
@@ -18,7 +19,7 @@ interface ConfirmState {
 function App() {
   const {
     notes,
-    total,
+    totals,
     categories,
     addNote,
     updateNote,
@@ -43,7 +44,7 @@ function App() {
     if (!note) return
 
     setConfirmState({
-      title: 'Excluir nota',
+      title: 'Excluir conta',
       message: `Excluir "${note.description}"? Essa ação não pode ser desfeita.`,
       confirmLabel: 'Excluir',
       destructive: true,
@@ -58,7 +59,7 @@ function App() {
   function handleRequestImport(importedNotes: Note[]) {
     setConfirmState({
       title: 'Importar backup',
-      message: `Isso vai substituir suas ${notes.length} notas atuais pelas ${importedNotes.length} do arquivo. Essa ação não pode ser desfeita.`,
+      message: `Isso vai substituir suas ${notes.length} contas atuais pelas ${importedNotes.length} do arquivo. Essa ação não pode ser desfeita.`,
       confirmLabel: 'Importar',
       destructive: true,
       onConfirm: () => {
@@ -74,12 +75,12 @@ function App() {
       <h1 className="large-title">MyFinance</h1>
 
       <section className="section">
-        <TotalCard total={total} />
+        <TotalCard pending={totals.pending} paid={totals.paid} />
       </section>
 
       <section className="section">
         <p className="section-label">
-          {editingNote ? 'Editar nota' : 'Nova nota'}
+          {editingNote ? 'Editar conta' : 'Nova conta'}
         </p>
         <NoteForm
           key={editingNote?.id ?? 'new'}
@@ -111,6 +112,8 @@ function App() {
         onConfirm={() => confirmState?.onConfirm()}
         onCancel={() => setConfirmState(null)}
       />
+
+      <UpdatePrompt />
     </main>
   )
 }

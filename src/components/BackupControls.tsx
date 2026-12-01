@@ -1,24 +1,11 @@
 import { useRef } from 'react'
 import type { ChangeEvent } from 'react'
+import { normalizeNote } from '../storage/notesStorage'
 import type { Note } from '../types/note'
 
 interface BackupControlsProps {
   notes: Note[]
   onRequestImport: (notes: Note[]) => void
-}
-
-function isNote(value: unknown): value is Note {
-  if (!value || typeof value !== 'object') return false
-  const note = value as Record<string, unknown>
-
-  return (
-    typeof note.id === 'string' &&
-    typeof note.value === 'number' &&
-    (note.type === 'receita' || note.type === 'despesa') &&
-    typeof note.description === 'string' &&
-    typeof note.category === 'string' &&
-    typeof note.createdAt === 'number'
-  )
 }
 
 export function BackupControls({ notes, onRequestImport }: BackupControlsProps) {
@@ -50,8 +37,8 @@ export function BackupControls({ notes, onRequestImport }: BackupControlsProps) 
         window.alert('Arquivo de backup inválido.')
         return
       }
-      const normalized = parsed.map((note) => ({ paid: false, ...note }))
-      if (!normalized.every(isNote)) {
+      const normalized = parsed.map(normalizeNote)
+      if (!normalized.every((note): note is Note => note !== null)) {
         window.alert('Arquivo de backup inválido.')
         return
       }

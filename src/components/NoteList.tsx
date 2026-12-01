@@ -1,4 +1,6 @@
 import type { Note } from '../types/note'
+import { formatCurrency } from '../utils/currency'
+import { formatMonthLabel } from '../utils/month'
 import { NoteItem } from './NoteItem'
 
 interface NoteListProps {
@@ -10,38 +12,23 @@ interface NoteListProps {
 
 interface MonthGroup {
   key: string
-  label: string
   notes: Note[]
-  subtotal: number
+  pending: number
 }
 
-function monthKey(timestamp: number) {
-  const date = new Date(timestamp)
-  return `${date.getFullYear()}-${date.getMonth()}`
-}
-
-function monthLabel(timestamp: number) {
-  const label = new Date(timestamp).toLocaleDateString('pt-BR', {
-    month: 'long',
-    year: 'numeric',
-  })
-  return label.charAt(0).toUpperCase() + label.slice(1)
-}
-
+/** Agrupa notas já ordenadas por mês de referência. */
 function groupByMonth(notes: Note[]): MonthGroup[] {
   const groups: MonthGroup[] = []
 
   for (const note of notes) {
-    const key = monthKey(note.createdAt)
-    let group = groups.at(-1)?.key === key ? groups.at(-1) : undefined
-
-    if (!group) {
-      group = { key, label: monthLabel(note.createdAt), notes: [], subtotal: 0 }
+    let group = groups.at(-1)
+    if (group?.key !== note.referenceMonth) {
+      group = { key: note.referenceMonth, notes: [], pending: 0 }
       groups.push(group)
     }
 
     group.notes.push(note)
-    group.subtotal += note.type === 'receita' ? note.value : -note.value
+    if (!note.paid) group.pending += note.value
   }
 
   return groups
@@ -51,15 +38,15 @@ export function NoteList({ notes, onEdit, onRemove, onTogglePaid }: NoteListProp
   if (notes.length === 0) {
     return (
       <section className="section">
-        <p className="section-label">Notas</p>
+        <p className="section-label">Contas</p>
         <div className="card">
           <div className="empty-state">
             <span className="empty-state__icon" aria-hidden="true">
               📝
             </span>
-            <p className="empty-state__title">Nenhuma nota ainda</p>
+            <p className="empty-state__title">Nenhuma conta ainda</p>
             <p className="empty-state__subtitle">
-              Adicione uma receita ou despesa para começar.
+              Adicione uma conta para começar.
             </p>
           </div>
         </div>
@@ -72,19 +59,16 @@ export function NoteList({ notes, onEdit, onRemove, onTogglePaid }: NoteListProp
   return (
     <>
       {groups.map((group) => {
-        const formattedSubtotal = group.subtotal.toLocaleString('pt-BR', {
-          style: 'currency',
-          currency: 'BRL',
-        })
+        const allPaid = group.pending === 0
 
         return (
           <section className="section" key={group.key}>
             <div className="month-header">
-              <p className="section-label">{group.label}</p>
+              <p className="section-label">{formatMonthLabel(group.key)}</p>
               <span
-                className={`month-header__subtotal ${group.subtotal < 0 ? 'negative' : 'positive'}`}
+                className={`month-header__subtotal ${allPaid ? 'positive' : 'negative'}`}
               >
-                {formattedSubtotal}
+                {allPaid ? 'Tudo pago' : `A pagar ${formatCurrency(group.pending)}`}
               </span>
             </div>
             <div className="card">

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Note, NoteInput, NoteType } from '../types/note'
+import type { Note, NoteInput } from '../types/note'
+import { currentMonthKey, formatMonthLabel, shiftMonth } from '../utils/month'
 
 interface NoteFormProps {
   initialNote?: Note
@@ -20,7 +21,9 @@ export function NoteForm({
   onSubmit,
   onCancel,
 }: NoteFormProps) {
-  const [type, setType] = useState<NoteType>(initialNote?.type ?? 'despesa')
+  const [referenceMonth, setReferenceMonth] = useState(
+    initialNote?.referenceMonth ?? currentMonthKey(),
+  )
   const [value, setValue] = useState(
     initialNote ? String(initialNote.value) : '',
   )
@@ -53,14 +56,13 @@ export function NoteForm({
     if (Object.keys(newErrors).length > 0) return
 
     onSubmit({
-      type,
+      referenceMonth,
       value: numericValue,
       description: description.trim(),
       category: category.trim(),
     })
 
     if (!initialNote) {
-      setType('despesa')
       setValue('')
       setDescription('')
       setCategory('')
@@ -69,28 +71,45 @@ export function NoteForm({
 
   return (
     <form className="note-form" onSubmit={handleSubmit}>
-      <div className="segmented-control">
-        <div className={`segmented-control__thumb ${type}`} aria-hidden="true" />
-        <label className="segmented-control__option">
-          <input
-            type="radio"
-            name="type"
-            value="receita"
-            checked={type === 'receita'}
-            onChange={() => setType('receita')}
-          />
-          Receita
-        </label>
-        <label className="segmented-control__option">
-          <input
-            type="radio"
-            name="type"
-            value="despesa"
-            checked={type === 'despesa'}
-            onChange={() => setType('despesa')}
-          />
-          Despesa
-        </label>
+      <div className="card month-picker">
+        <button
+          type="button"
+          className="month-picker__arrow"
+          aria-label="Mês anterior"
+          onClick={() => setReferenceMonth((month) => shiftMonth(month, -1))}
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10 3L5 8L10 13"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <div className="month-picker__label">
+          <span className="month-picker__caption">Mês de referência</span>
+          <span className="month-picker__value" aria-live="polite">
+            {formatMonthLabel(referenceMonth)}
+          </span>
+        </div>
+        <button
+          type="button"
+          className="month-picker__arrow"
+          aria-label="Próximo mês"
+          onClick={() => setReferenceMonth((month) => shiftMonth(month, 1))}
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M6 3L11 8L6 13"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
 
       <div className="card field-card">

@@ -1,21 +1,24 @@
+import { formatCurrency } from '../utils/currency'
+
 interface TotalCardProps {
-  total: number
+  pending: number
+  paid: number
 }
 
-export function TotalCard({ total }: TotalCardProps) {
-  const formatted = total.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  })
+export function TotalCard({ pending, paid }: TotalCardProps) {
+  const allPaid = pending === 0
 
   return (
     <div className="card total-card">
-      <p className="total-card__label">Total</p>
+      <p className="total-card__label">A pagar</p>
       <strong
-        className={`total-card__value ${total < 0 ? 'negative' : 'positive'}`}
+        className={`total-card__value ${allPaid ? 'positive' : 'negative'}`}
       >
-        {formatted}
+        {formatCurrency(pending)}
       </strong>
+      {paid > 0 && (
+        <p className="total-card__detail">Já pago: {formatCurrency(paid)}</p>
+      )}
     </div>
   )
 }

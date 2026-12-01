@@ -9,10 +9,14 @@ export function useNotes() {
     saveNotes(notes)
   }, [notes])
 
-  const total = useMemo(() => {
-    return notes.reduce((sum, note) => {
-      return note.type === 'receita' ? sum + note.value : sum - note.value
-    }, 0)
+  const totals = useMemo(() => {
+    let pending = 0
+    let paid = 0
+    for (const note of notes) {
+      if (note.paid) paid += note.value
+      else pending += note.value
+    }
+    return { pending, paid }
   }, [notes])
 
   function addNote(input: NoteInput) {
@@ -46,7 +50,12 @@ export function useNotes() {
   }
 
   const sortedNotes = useMemo(
-    () => [...notes].sort((a, b) => b.createdAt - a.createdAt),
+    () =>
+      [...notes].sort(
+        (a, b) =>
+          b.referenceMonth.localeCompare(a.referenceMonth) ||
+          b.createdAt - a.createdAt,
+      ),
     [notes],
   )
 
@@ -59,7 +68,7 @@ export function useNotes() {
 
   return {
     notes: sortedNotes,
-    total,
+    totals,
     categories,
     addNote,
     updateNote,
