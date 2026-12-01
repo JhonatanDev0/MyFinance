@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Note, NoteInput } from '../types/note'
+import { centsToInput, inputToCents } from '../utils/currency'
 import { currentMonthKey, formatMonthLabel, shiftMonth } from '../utils/month'
 
 interface NoteFormProps {
@@ -24,8 +25,8 @@ export function NoteForm({
   const [referenceMonth, setReferenceMonth] = useState(
     initialNote?.referenceMonth ?? currentMonthKey(),
   )
-  const [value, setValue] = useState(
-    initialNote ? String(initialNote.value) : '',
+  const [cents, setCents] = useState(
+    initialNote ? Math.round(initialNote.value * 100) : 0,
   )
   const [description, setDescription] = useState(
     initialNote?.description ?? '',
@@ -34,6 +35,27 @@ export function NoteForm({
   const [errors, setErrors] = useState<FormErrors>({})
   const [showSuggestions, setShowSuggestions] = useState(false)
   const hideSuggestionsTimeout = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const formRef = useRef<HTMLFormElement>(null)
+  const valueInputRef = useRef<HTMLInputElement>(null)
+
+  // Ao entrar em modo de edição, leva a tela até o formulário e foca o valor.
+  // useLayoutEffect roda ainda dentro do clique em "Editar", o que permite ao
+  // iOS abrir o teclado.
+  useLayoutEffect(() => {
+    if (!initialNote) return
+    const input = valueInputRef.current
+    if (!input) return
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    input.focus({ preventScroll: true })
+    input.setSelectionRange(input.value.length, input.value.length)
+    formRef.current?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    })
+  }, [initialNote])
 
   const suggestions = categories.filter(
     (option) =>
@@ -44,9 +66,8 @@ export function NoteForm({
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
 
-    const numericValue = Number(value)
     const newErrors: FormErrors = {}
-    if (!numericValue || numericValue <= 0) {
+    if (cents <= 0) {
       newErrors.value = 'Informe um valor maior que zero.'
     }
     if (!description.trim()) {
@@ -57,20 +78,20 @@ export function NoteForm({
 
     onSubmit({
       referenceMonth,
-      value: numericValue,
+      value: cents / 100,
       description: description.trim(),
       category: category.trim(),
     })
 
     if (!initialNote) {
-      setValue('')
+      setCents(0)
       setDescription('')
       setCategory('')
     }
   }
 
   return (
-    <form className="note-form" onSubmit={handleSubmit}>
+    <form ref={formRef} className="note-form" onSubmit={handleSubmit}>
       <div className="card month-picker">
         <button
           type="button"
@@ -116,13 +137,14 @@ export function NoteForm({
         <div className="field-row">
           <span className="field-row__prefix">R$</span>
           <input
-            type="number"
-            inputMode="decimal"
-            min="0.01"
-            step="0.01"
+            ref={valueInputRef}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            aria-label="Valor"
             placeholder="0,00"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
+            value={centsToInput(cents)}
+            onChange={(event) => setCents(inputToCents(event.target.value))}
           />
         </div>
         {errors.value && <p className="field-error">{errors.value}</p>}
